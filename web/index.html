@@ -1,4 +1,5 @@
 <!doctype html><html lang="ru"><meta charset="utf-8">
+<meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no">
 <title>Game Boy</title>
 <style>
@@ -51,6 +52,21 @@ b.on{background:#5a5a68}
 #intro button{border:0;border-radius:10px;padding:14px 22px;font:600 16px system-ui,sans-serif;background:#2b2b33;color:#eee;cursor:pointer}
 #intro #demo{background:#87364c}
 #intro p{width:100%;margin:0;text-align:center;font-size:12px;color:#888}
+#fs{position:fixed;top:10px;right:10px;z-index:15;width:44px;height:44px;border:0;border-radius:10px;background:#2b2b33;color:#ddd;font-size:20px;cursor:pointer}
+#fps{right:64px}
+/* Горизонтальная раскладка: крестовина слева, экран по центру, A/B справа */
+body.side{display:grid;grid-template-columns:minmax(130px,1fr) auto minmax(130px,1fr);grid-template-rows:minmax(0,1fr) auto;gap:8px;box-sizing:border-box;height:100vh;height:100dvh;padding:8px 10px;overflow:hidden;align-items:center;justify-items:center}
+body.side #lcd{grid-area:1/2;width:auto!important;height:calc(100vh - 68px);height:calc(100dvh - 68px);max-width:calc(100vw - 296px);object-fit:contain;background:none}
+body.side #pad{display:contents}
+body.side .dpad{grid-area:1/1/3/2;width:100%;max-width:170px}
+body.side .dpad b{min-width:0;min-height:0}
+body.side .ab{grid-area:1/3/3/4;gap:8px}
+body.side .ab b{width:60px;height:60px;min-width:0}
+body.side .ss{grid-area:2/2}
+body.side #intro{grid-area:1/2;z-index:2;align-self:center}
+body.side #msg{grid-area:1/2;align-self:end;z-index:2;background:#16161acc}
+body.side #msg:empty{display:none}
+body.side .vol{display:none}
 </style>
 <canvas id="lcd" width="160" height="144"></canvas>
 <div id="intro">
@@ -63,6 +79,7 @@ b.on{background:#5a5a68}
 <div id="edge"></div>
 <div id="shade"></div>
 <div id="fps"></div>
+<button id="fs" type="button" aria-label="Fullscreen">⛶</button>
 <aside id="panel">
   <h2>Язык / Language</h2>
   <div class="row"><button class="lang" data-lang="ru">Русский</button><button class="lang" data-lang="en">English</button></div>
@@ -188,7 +205,7 @@ b.on{background:#5a5a68}
   const I={
     ru:{open:'Открой меню ☰ и выбери игру',libTitle:'Библиотека ромок',libNote:'Игры хранятся только в этом браузере и никуда не отправляются.',
       add:'Добавить ромки',saveTitle:'Сохранение игры',saveNote:'Прогресс сохраняется сам. Файл нужен для копии или переноса на другое устройство.',
-      exp:'Скачать',imp:'Загрузить',keysTitle:'Клавиатура',keysNote:'WASD или стрелки, Q = B, E = A, Z = Select, X = Start, Пробел = ускорение',menu:'Меню',demo:'▶ Играть в демо',own:'Добавить свою ромку',credit:'Демо: Tobu Tobu Girl © Tangram Games (MIT, CC BY 4.0)',demoFail:'Не удалось загрузить демо',wideTitle:'Широкий экран',wideHint:'Больше карты вокруг обычной картинки. Только на карте: бои и меню остаются обычными. Сейчас доступно для Pokémon Yellow.',wide_0:'Обычный · 160×144',wide_1:'Чуть шире · 224×160',wide_2:'Широкий · 256×160 (16:10)',wide_3:'Почти 16:9 · 288×160',stateTitle:'Состояния игры',stateHint:'Автоснимок делается каждые 30 секунд. Он помогает вернуться назад, если игра зависла или ты забыл сохраниться. Загрузка возвращает и сохранение игры.',slot_auto:'Авто',slot_old:'Старше (5+ мин)',slot_session:'Прошлый сеанс',slot_manual:'Моя ячейка',stateSave:'Сохранить',stateSaved:'Состояние сохранено',stateLoaded:'Состояние загружено',stateBad:'Этот снимок не подходит к игре',agoNow:'только что',agoMin:n=>`${n} мин назад`,agoHour:n=>`${n} ч назад`,agoDay:n=>`${n} дн назад`,hasSnap:a=>`Есть автосохранение (${a}). Меню ☰ → «Состояния игры» вернёт его.`,speedTitle:'Скорость и FPS',speedHint:'При ускорении звук отключается. Пробел (удерживать) = временное ускорение 4×.',fpsOn:'Счётчик FPS: показан',fpsOff:'Счётчик FPS: скрыт',ms:'мс/кадр',volume:'Громкость',
+      exp:'Скачать',imp:'Загрузить',keysTitle:'Клавиатура',keysNote:'WASD или стрелки, Q = B, E = A, Z = Select, X = Start, Пробел = ускорение',menu:'Меню',fsIos:'Этот браузер не умеет полный экран. На iPhone: «Поделиться» → «На экран Домой».',demo:'▶ Играть в демо',own:'Добавить свою ромку',credit:'Демо: Tobu Tobu Girl © Tangram Games (MIT, CC BY 4.0)',demoFail:'Не удалось загрузить демо',wideTitle:'Широкий экран',wideHint:'Больше карты вокруг обычной картинки. Только на карте: бои и меню остаются обычными. Сейчас доступно для Pokémon Yellow.',wide_0:'Обычный · 160×144',wide_1:'Чуть шире · 224×160',wide_2:'Широкий · 256×160 (16:10)',wide_3:'Почти 16:9 · 288×160',stateTitle:'Состояния игры',stateHint:'Автоснимок делается каждые 30 секунд. Он помогает вернуться назад, если игра зависла или ты забыл сохраниться. Загрузка возвращает и сохранение игры.',slot_auto:'Авто',slot_old:'Старше (5+ мин)',slot_session:'Прошлый сеанс',slot_manual:'Моя ячейка',stateSave:'Сохранить',stateSaved:'Состояние сохранено',stateLoaded:'Состояние загружено',stateBad:'Этот снимок не подходит к игре',agoNow:'только что',agoMin:n=>`${n} мин назад`,agoHour:n=>`${n} ч назад`,agoDay:n=>`${n} дн назад`,hasSnap:a=>`Есть автосохранение (${a}). Меню ☰ → «Состояния игры» вернёт его.`,speedTitle:'Скорость и FPS',speedHint:'При ускорении звук отключается. Пробел (удерживать) = временное ускорение 4×.',fpsOn:'Счётчик FPS: показан',fpsOff:'Счётчик FPS: скрыт',ms:'мс/кадр',volume:'Громкость',
       soundTitle:'Звук',soundOn:'Звук: включён',soundOff:'Звук: выключен',soundNA:'Звук: недоступен',
       soundHint:'Если браузер не воспроизводит звук, нажми эту кнопку ещё раз.',
       saveFull:'Не удалось сохранить: память браузера заполнена',saveBadSize:'Это сохранение не подходит к игре (другой размер)',
@@ -200,7 +217,7 @@ b.on{background:#5a5a68}
       errLoop:'Ошибка эмуляции: '},
     en:{open:'Open the ☰ menu and pick a game',libTitle:'ROM library',libNote:'Games are stored only in this browser and are never uploaded anywhere.',
       add:'Add ROMs',saveTitle:'Game save',saveNote:'Progress is saved automatically. The file is for a backup or for moving to another device.',
-      exp:'Download',imp:'Upload',keysTitle:'Keyboard',keysNote:'WASD or arrow keys, Q = B, E = A, Z = Select, X = Start, Space = fast-forward',menu:'Menu',demo:'▶ Play the demo',own:'Add your own ROM',credit:'Demo: Tobu Tobu Girl © Tangram Games (MIT, CC BY 4.0)',demoFail:'Could not load the demo',wideTitle:'Widescreen',wideHint:'Shows more of the map around the normal picture. Map view only: battles and menus stay normal. Currently available for Pokémon Yellow.',wide_0:'Standard · 160×144',wide_1:'A bit wider · 224×160',wide_2:'Wide · 256×160 (16:10)',wide_3:'Almost 16:9 · 288×160',stateTitle:'Game states',stateHint:'An automatic snapshot is taken every 30 seconds. It lets you go back if the game freezes or you forgot to save. Loading also restores the game save.',slot_auto:'Auto',slot_old:'Older (5+ min)',slot_session:'Previous session',slot_manual:'My slot',stateSave:'Save',stateSaved:'State saved',stateLoaded:'State loaded',stateBad:'This snapshot does not match the game',agoNow:'just now',agoMin:n=>`${n} min ago`,agoHour:n=>`${n} h ago`,agoDay:n=>`${n} d ago`,hasSnap:a=>`An autosave exists (${a}). Open ☰ → “Game states” to restore it.`,speedTitle:'Speed and FPS',speedHint:'Sound is muted while fast-forwarding. Hold Space for a temporary 4× boost.',fpsOn:'FPS counter: shown',fpsOff:'FPS counter: hidden',ms:'ms/frame',volume:'Volume',
+      exp:'Download',imp:'Upload',keysTitle:'Keyboard',keysNote:'WASD or arrow keys, Q = B, E = A, Z = Select, X = Start, Space = fast-forward',menu:'Menu',fsIos:'This browser has no fullscreen mode. On iPhone: Share → Add to Home Screen.',demo:'▶ Play the demo',own:'Add your own ROM',credit:'Demo: Tobu Tobu Girl © Tangram Games (MIT, CC BY 4.0)',demoFail:'Could not load the demo',wideTitle:'Widescreen',wideHint:'Shows more of the map around the normal picture. Map view only: battles and menus stay normal. Currently available for Pokémon Yellow.',wide_0:'Standard · 160×144',wide_1:'A bit wider · 224×160',wide_2:'Wide · 256×160 (16:10)',wide_3:'Almost 16:9 · 288×160',stateTitle:'Game states',stateHint:'An automatic snapshot is taken every 30 seconds. It lets you go back if the game freezes or you forgot to save. Loading also restores the game save.',slot_auto:'Auto',slot_old:'Older (5+ min)',slot_session:'Previous session',slot_manual:'My slot',stateSave:'Save',stateSaved:'State saved',stateLoaded:'State loaded',stateBad:'This snapshot does not match the game',agoNow:'just now',agoMin:n=>`${n} min ago`,agoHour:n=>`${n} h ago`,agoDay:n=>`${n} d ago`,hasSnap:a=>`An autosave exists (${a}). Open ☰ → “Game states” to restore it.`,speedTitle:'Speed and FPS',speedHint:'Sound is muted while fast-forwarding. Hold Space for a temporary 4× boost.',fpsOn:'FPS counter: shown',fpsOff:'FPS counter: hidden',ms:'ms/frame',volume:'Volume',
       soundTitle:'Sound',soundOn:'Sound: on',soundOff:'Sound: off',soundNA:'Sound: unavailable',
       soundHint:'If your browser does not play sound, press this button again.',
       saveFull:'Could not save: browser storage is full',saveBadSize:'This save does not match the game (different size)',
@@ -254,6 +271,17 @@ b.on{background:#5a5a68}
     el.onpointerleave=maybeClose;
   }
   panel.onpointerleave=maybeClose;
+  // Полный экран и горизонтальная раскладка
+  const root=document.documentElement;
+  const layout=()=>document.body.classList.toggle('side',innerWidth>innerHeight&&(innerHeight<=600||!!document.fullscreenElement));
+  addEventListener('resize',layout);document.addEventListener('fullscreenchange',layout);layout();
+  fs.onclick=async()=>{
+    if(!root.requestFullscreen){msg.textContent=t('fsIos');return}
+    try{
+      if(document.fullscreenElement)await document.exitFullscreen();else await root.requestFullscreen();
+    }catch{msg.textContent=t('fsIos')}
+    fs.blur();
+  };
   own.onclick=()=>file.click();
   demo.onclick=async()=>{
     try{
