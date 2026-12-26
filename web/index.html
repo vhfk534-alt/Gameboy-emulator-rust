@@ -67,6 +67,16 @@ body.side #intro{grid-area:1/2;z-index:2;align-self:center}
 body.side #msg{grid-area:1/2;align-self:end;z-index:2;background:#16161acc}
 body.side #msg:empty{display:none}
 body.side .vol{display:none}
+#menu{display:flex;align-items:center;justify-content:center}
+#panel{width:min(360px,90vw)}
+#panel .card{background:#2a2a33;border-radius:14px;padding:14px;margin:0 0 12px}
+#panel .card h2{margin:0 0 8px;font-size:17px}
+#panel summary{cursor:pointer;font-weight:600}
+#panel .hint{font-size:13px;line-height:1.45;color:#aaa;margin:6px 0}
+#panel .btn,#panel .lang,#panel .game button,#panel #wideList button{min-height:44px;background:#3b3b47}
+#panel .lang.on,#panel .spd.on,#panel #wideList button.on{background:#4a6a8a}
+#panel #add{width:100%;background:#87364c;font-weight:600}
+#close{position:absolute;top:12px;right:12px;min-height:40px;padding:0 14px;border:0;border-radius:10px;background:#3b3b47;color:#eee;font:inherit;cursor:pointer}
 </style>
 <canvas id="lcd" width="160" height="144"></canvas>
 <div id="intro">
@@ -75,44 +85,57 @@ body.side .vol{display:none}
   <p data-i18n="credit"></p>
 </div>
 <p id="msg"></p>
-<button id="menu" aria-label="Menu">☰</button>
+<button id="menu" aria-label="Menu"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" aria-hidden="true"><circle cx="12" cy="12" r="6" stroke-width="3"/><circle cx="12" cy="12" r="9" stroke-width="3" stroke-dasharray="3.5 3.57"/></svg></button>
 <div id="edge"></div>
 <div id="shade"></div>
 <div id="fps"></div>
 <button id="fs" type="button" aria-label="Fullscreen">⛶</button>
 <aside id="panel">
+  <button id="close" type="button" data-i18n="close"></button>
+  <section class="card">
   <h2>Язык / Language</h2>
   <div class="row"><button class="lang" data-lang="ru">Русский</button><button class="lang" data-lang="en">English</button></div>
+  </section>
+  <section class="card">
   <h2 data-i18n="libTitle"></h2>
   <p class="hint" data-i18n="libNote"></p>
   <button id="add" class="btn" data-i18n="add"></button>
   <input type="file" id="file" accept=".gb" multiple hidden>
   <div id="lib"></div>
-  <div id="saves">
-    <h2 data-i18n="saveTitle"></h2>
-    <p class="hint" data-i18n="saveNote"></p>
-    <div class="row"><button id="exp" class="btn" data-i18n="exp"></button><button id="imp" class="btn" data-i18n="imp"></button></div>
-    <input type="file" id="impfile" accept=".sav" hidden>
-  </div>
-  <div id="widebox">
-    <h2 data-i18n="wideTitle"></h2>
-    <p class="hint" data-i18n="wideHint"></p>
-    <div id="wideList"></div>
-  </div>
-  <div id="statebox">
+  </section>
+  <div id="statebox" class="card">
     <h2 data-i18n="stateTitle"></h2>
     <p class="hint" data-i18n="stateHint"></p>
     <div id="stateList"></div>
   </div>
+  <div id="saves">
+    <details class="card">
+    <summary data-i18n="saveTitle"></summary>
+    <p class="hint" data-i18n="saveNote"></p>
+    <div class="row"><button id="exp" class="btn" data-i18n="exp"></button><button id="imp" class="btn" data-i18n="imp"></button></div>
+    <input type="file" id="impfile" accept=".sav" hidden>
+  </details>
+  </div>
+  <section class="card">
   <h2 data-i18n="soundTitle"></h2>
   <button id="audioToggle" class="btn" type="button"></button>
   <p class="hint" data-i18n="soundHint"></p>
+  </section>
+  <div id="widebox" class="card">
+    <h2 data-i18n="wideTitle"></h2>
+    <p class="hint" data-i18n="wideHint"></p>
+    <div id="wideList"></div>
+  </div>
+  <section class="card">
   <h2 data-i18n="speedTitle"></h2>
   <div class="row"><button class="btn spd" data-speed="1">1×</button><button class="btn spd" data-speed="2">2×</button><button class="btn spd" data-speed="4">4×</button></div>
   <button id="fpsToggle" class="btn" type="button" style="margin-top:8px"></button>
   <p class="hint" data-i18n="speedHint"></p>
+  </section>
+  <section class="card">
   <h2 data-i18n="keysTitle"></h2>
   <p class="hint" data-i18n="keysNote"></p>
+  </section>
 </aside>
 <div id="pad">
   <div class="dpad">
@@ -203,10 +226,10 @@ body.side .vol{display:none}
 
   // Переводы интерфейса
   const I={
-    ru:{open:'Открой меню ☰ и выбери игру',libTitle:'Библиотека ромок',libNote:'Игры хранятся только в этом браузере и никуда не отправляются.',
-      add:'Добавить ромки',saveTitle:'Сохранение игры',saveNote:'Прогресс сохраняется сам. Файл нужен для копии или переноса на другое устройство.',
-      exp:'Скачать',imp:'Загрузить',keysTitle:'Клавиатура',keysNote:'WASD или стрелки, Q = B, E = A, Z = Select, X = Start, Пробел = ускорение',menu:'Меню',fsIos:'Этот браузер не умеет полный экран. На iPhone: «Поделиться» → «На экран Домой».',demo:'▶ Играть в демо',own:'Добавить свою ромку',credit:'Демо: Tobu Tobu Girl © Tangram Games (MIT, CC BY 4.0)',demoFail:'Не удалось загрузить демо',wideTitle:'Широкий экран',wideHint:'Больше карты вокруг обычной картинки. Только на карте: бои и меню остаются обычными. Сейчас доступно для Pokémon Yellow.',wide_0:'Обычный · 160×144',wide_1:'Чуть шире · 224×160',wide_2:'Широкий · 256×160 (16:10)',wide_3:'Почти 16:9 · 288×160',stateTitle:'Состояния игры',stateHint:'Автоснимок делается каждые 30 секунд. Он помогает вернуться назад, если игра зависла или ты забыл сохраниться. Загрузка возвращает и сохранение игры.',slot_auto:'Авто',slot_old:'Старше (5+ мин)',slot_session:'Прошлый сеанс',slot_manual:'Моя ячейка',stateSave:'Сохранить',stateSaved:'Состояние сохранено',stateLoaded:'Состояние загружено',stateBad:'Этот снимок не подходит к игре',agoNow:'только что',agoMin:n=>`${n} мин назад`,agoHour:n=>`${n} ч назад`,agoDay:n=>`${n} дн назад`,hasSnap:a=>`Есть автосохранение (${a}). Меню ☰ → «Состояния игры» вернёт его.`,speedTitle:'Скорость и FPS',speedHint:'При ускорении звук отключается. Пробел (удерживать) = временное ускорение 4×.',fpsOn:'Счётчик FPS: показан',fpsOff:'Счётчик FPS: скрыт',ms:'мс/кадр',volume:'Громкость',
-      soundTitle:'Звук',soundOn:'Звук: включён',soundOff:'Звук: выключен',soundNA:'Звук: недоступен',
+    ru:{open:'Открой меню ⚙ и выбери игру',libTitle:'🎮 Мои игры',libNote:'Игры хранятся только в этом браузере и никуда не отправляются.',
+      add:'➕ Добавить игру (.gb)',saveTitle:'Перенести сохранение на другое устройство',saveNote:'Прогресс сохраняется сам. Файл нужен для копии или переноса на другое устройство.',
+      exp:'Скачать',imp:'Загрузить',keysTitle:'⌨️ Кнопки на клавиатуре',keysNote:'WASD или стрелки, Q = B, E = A, Z = Select, X = Start, Пробел = ускорение',menu:'Настройки',close:'✕ Закрыть',fsIos:'Этот браузер не умеет полный экран. На iPhone: «Поделиться» → «На экран Домой».',demo:'▶ Играть в демо',own:'Добавить свою ромку',credit:'Демо: Tobu Tobu Girl © Tangram Games (MIT, CC BY 4.0)',demoFail:'Не удалось загрузить демо',wideTitle:'🖥️ Широкий экран',wideHint:'Больше карты вокруг обычной картинки. Только на карте: бои и меню остаются обычными. Сейчас доступно для Pokémon Yellow.',wide_0:'Обычный · 160×144',wide_1:'Чуть шире · 224×160',wide_2:'Широкий · 256×160 (16:10)',wide_3:'Почти 16:9 · 288×160',stateTitle:'💾 Сохранить и вернуться',stateHint:'Нажми «Сохранить», чтобы запомнить этот момент. Ещё игра сама запоминается каждые 30 секунд.',slot_auto:'Последний автосейв',slot_old:'Чуть раньше',slot_session:'Прошлый сеанс',slot_manual:'Моё сохранение',stateSave:'Сохранить',stateSaved:'Состояние сохранено',stateLoaded:'Состояние загружено',stateBad:'Этот снимок не подходит к игре',agoNow:'только что',agoMin:n=>`${n} мин назад`,agoHour:n=>`${n} ч назад`,agoDay:n=>`${n} дн назад`,hasSnap:a=>`Есть автосохранение (${a}). Кнопка ⚙ → «Сохранить и вернуться» вернёт его.`,speedTitle:'⏩ Скорость игры',speedHint:'При ускорении звук отключается. Пробел (удерживать) = временное ускорение 4×.',fpsOn:'Счётчик FPS: показан',fpsOff:'Счётчик FPS: скрыт',ms:'мс/кадр',volume:'Громкость',
+      soundTitle:'🔊 Звук',soundOn:'Звук: включён',soundOff:'Звук: выключен',soundNA:'Звук: недоступен',
       soundHint:'Если браузер не воспроизводит звук, нажми эту кнопку ещё раз.',
       saveFull:'Не удалось сохранить: память браузера заполнена',saveBadSize:'Это сохранение не подходит к игре (другой размер)',
       saveLoaded:'Сохранение загружено. Чтобы игра его увидела, запусти её заново из библиотеки.',
@@ -215,10 +238,10 @@ body.side .vol{display:none}
       del:'Убрать из библиотеки',confirmDel:n=>`Убрать «${n}» из библиотеки? Сохранение игры останется.`,
       noSpace:'Не удалось добавить в библиотеку: нет места',notRom:'Это не похоже на ромку Game Boy',added:n=>`Добавлено игр: ${n}`,
       errLoop:'Ошибка эмуляции: '},
-    en:{open:'Open the ☰ menu and pick a game',libTitle:'ROM library',libNote:'Games are stored only in this browser and are never uploaded anywhere.',
-      add:'Add ROMs',saveTitle:'Game save',saveNote:'Progress is saved automatically. The file is for a backup or for moving to another device.',
-      exp:'Download',imp:'Upload',keysTitle:'Keyboard',keysNote:'WASD or arrow keys, Q = B, E = A, Z = Select, X = Start, Space = fast-forward',menu:'Menu',fsIos:'This browser has no fullscreen mode. On iPhone: Share → Add to Home Screen.',demo:'▶ Play the demo',own:'Add your own ROM',credit:'Demo: Tobu Tobu Girl © Tangram Games (MIT, CC BY 4.0)',demoFail:'Could not load the demo',wideTitle:'Widescreen',wideHint:'Shows more of the map around the normal picture. Map view only: battles and menus stay normal. Currently available for Pokémon Yellow.',wide_0:'Standard · 160×144',wide_1:'A bit wider · 224×160',wide_2:'Wide · 256×160 (16:10)',wide_3:'Almost 16:9 · 288×160',stateTitle:'Game states',stateHint:'An automatic snapshot is taken every 30 seconds. It lets you go back if the game freezes or you forgot to save. Loading also restores the game save.',slot_auto:'Auto',slot_old:'Older (5+ min)',slot_session:'Previous session',slot_manual:'My slot',stateSave:'Save',stateSaved:'State saved',stateLoaded:'State loaded',stateBad:'This snapshot does not match the game',agoNow:'just now',agoMin:n=>`${n} min ago`,agoHour:n=>`${n} h ago`,agoDay:n=>`${n} d ago`,hasSnap:a=>`An autosave exists (${a}). Open ☰ → “Game states” to restore it.`,speedTitle:'Speed and FPS',speedHint:'Sound is muted while fast-forwarding. Hold Space for a temporary 4× boost.',fpsOn:'FPS counter: shown',fpsOff:'FPS counter: hidden',ms:'ms/frame',volume:'Volume',
-      soundTitle:'Sound',soundOn:'Sound: on',soundOff:'Sound: off',soundNA:'Sound: unavailable',
+    en:{open:'Open the ⚙ menu and pick a game',libTitle:'🎮 My games',libNote:'Games are stored only in this browser and are never uploaded anywhere.',
+      add:'➕ Add a game (.gb)',saveTitle:'Move your save to another device',saveNote:'Progress is saved automatically. The file is for a backup or for moving to another device.',
+      exp:'Download',imp:'Upload',keysTitle:'⌨️ Keyboard keys',keysNote:'WASD or arrow keys, Q = B, E = A, Z = Select, X = Start, Space = fast-forward',menu:'Settings',close:'✕ Close',fsIos:'This browser has no fullscreen mode. On iPhone: Share → Add to Home Screen.',demo:'▶ Play the demo',own:'Add your own ROM',credit:'Demo: Tobu Tobu Girl © Tangram Games (MIT, CC BY 4.0)',demoFail:'Could not load the demo',wideTitle:'🖥️ Widescreen',wideHint:'Shows more of the map around the normal picture. Map view only: battles and menus stay normal. Currently available for Pokémon Yellow.',wide_0:'Standard · 160×144',wide_1:'A bit wider · 224×160',wide_2:'Wide · 256×160 (16:10)',wide_3:'Almost 16:9 · 288×160',stateTitle:'💾 Save and go back',stateHint:'Press “Save” to remember this moment. The game is also saved automatically every 30 seconds.',slot_auto:'Latest autosave',slot_old:'A bit earlier',slot_session:'Previous session',slot_manual:'My save',stateSave:'Save',stateSaved:'State saved',stateLoaded:'State loaded',stateBad:'This snapshot does not match the game',agoNow:'just now',agoMin:n=>`${n} min ago`,agoHour:n=>`${n} h ago`,agoDay:n=>`${n} d ago`,hasSnap:a=>`An autosave exists (${a}). Open ⚙ → “Save and go back” to restore it.`,speedTitle:'⏩ Game speed',speedHint:'Sound is muted while fast-forwarding. Hold Space for a temporary 4× boost.',fpsOn:'FPS counter: shown',fpsOff:'FPS counter: hidden',ms:'ms/frame',volume:'Volume',
+      soundTitle:'🔊 Sound',soundOn:'Sound: on',soundOff:'Sound: off',soundNA:'Sound: unavailable',
       soundHint:'If your browser does not play sound, press this button again.',
       saveFull:'Could not save: browser storage is full',saveBadSize:'This save does not match the game (different size)',
       saveLoaded:'Save loaded. Start the game again from the library to use it.',
@@ -258,7 +281,7 @@ body.side .vol{display:none}
     if(audioGain)audioGain.gain.setTargetAtTime(targetGain(),audioContext.currentTime,0.015);
   };
 
-  // Боковая панель: на ПК открывается при наведении, везде по кнопке ☰
+  // Боковая панель: на ПК открывается при наведении, везде по кнопке ⚙
   let pinned=false;
   const setPanel=(open,pin=false)=>{pinned=open&&pin;panel.classList.toggle('open',open);shade.classList.toggle('on',pinned);if(open&&started)refreshStates()};
   const maybeClose=e=>{if(e.pointerType!=='mouse')return;setTimeout(()=>{
@@ -282,6 +305,7 @@ body.side .vol{display:none}
     }catch{msg.textContent=t('fsIos')}
     fs.blur();
   };
+  close.onclick=()=>setPanel(false);
   own.onclick=()=>file.click();
   demo.onclick=async()=>{
     try{
